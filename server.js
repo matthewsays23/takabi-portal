@@ -6,6 +6,7 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const {URL,URLSearchParams}=require('node:url');
 const applications=require('./applications');
+const referrals=require('./referrals');
 const serverLogs=require('./server-logs');
 const PORT=Number(process.env.PORT||3000);
 const BASE=process.env.PUBLIC_URL||`http://localhost:${PORT}`;
@@ -41,6 +42,7 @@ const server=http.createServer(async(req,res)=>{
    if(!allowed){json(res,403,{error:'Moderator or higher required'});return;}
    json(res,200,serverLogs.query(url.searchParams));return;
   }
+  if(url.pathname==='/api/referrals'||url.pathname.startsWith('/api/referrals/')){await referrals.handle(req,res,url,session(req)?.user||null,applications);return;}
   if(url.pathname.startsWith('/api/applications/')){await applications.handle(req,res,url,session(req)?.user||null);return;}
   if(req.method!=='GET'){json(res,405,{error:'Method not allowed'});return;}
   if(url.pathname==='/auth/discord'){
